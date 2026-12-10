@@ -86,7 +86,7 @@ export class Patch {
   }
 }
 
-const buttonCostWeightings: { [key in RemainingIncomeTimes]: number } = {
+const buttonCostWeightings: Record<RemainingIncomeTimes, number> = {
   1: 0,
   2: 0.0625,
   3: 0.125,
@@ -104,7 +104,10 @@ type PatchShape = [
   [boolean, boolean, boolean, boolean, boolean],
 ];
 
-export type RemainingIncomeTimes = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+// 残り収入回数の選択肢。並び順は UI のボタン表示順（9→1）。
+export const REMAINING_INCOME_TIMES = [9, 8, 7, 6, 5, 4, 3, 2, 1] as const;
+
+export type RemainingIncomeTimes = (typeof REMAINING_INCOME_TIMES)[number];
 
 function calculateAverage(
   valueFunction: (patch: Patch) => number,

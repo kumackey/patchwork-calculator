@@ -1,12 +1,10 @@
-import type { RemainingIncomeTimes } from "./Patch";
+import { REMAINING_INCOME_TIMES, type RemainingIncomeTimes } from "./Patch";
 
 interface RemainingIncomeTimesButtonsProps {
   remainingIncomeTimes: RemainingIncomeTimes;
   resortPatches: (remainingIncomeTimes: RemainingIncomeTimes) => void;
   setRemainingIncomeTimes: (remainingIncomeTimes: RemainingIncomeTimes) => void;
 }
-
-const options: RemainingIncomeTimes[] = [9, 8, 7, 6, 5, 4, 3, 2, 1];
 
 export function RemainingIncomeTimesButtons({
   remainingIncomeTimes,
@@ -18,7 +16,7 @@ export function RemainingIncomeTimesButtons({
       className="segmented segmented-fill"
       aria-labelledby="income-label"
     >
-      {options.map((i) => (
+      {REMAINING_INCOME_TIMES.map((i) => (
         <button
           type="button"
           key={i}

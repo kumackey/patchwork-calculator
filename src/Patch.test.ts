@@ -1,9 +1,10 @@
-import { type Patch, Patches, type RemainingIncomeTimes } from "./Patch";
+import {
+  type Patch,
+  Patches,
+  REMAINING_INCOME_TIMES,
+  type RemainingIncomeTimes,
+} from "./Patch";
 import { sortPatches } from "./patchMetrics";
-
-const allRemainingIncomeTimes: RemainingIncomeTimes[] = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9,
-];
 
 const buttonCostWeightings: Record<RemainingIncomeTimes, number> = {
   1: 0,
@@ -80,7 +81,7 @@ const expectedOrderByRemainingIncomeTimes: Record<
   ],
 };
 
-describe.each(allRemainingIncomeTimes)("remainingIncomeTimes=%i", (r) => {
+describe.each(REMAINING_INCOME_TIMES)("remainingIncomeTimes=%i", (r) => {
   test("評価値は母集団 Patches に対する z スコアの加重和", () => {
     for (const patch of Patches) {
       expect(patch.evaluation(r, Patches)).toBeCloseTo(
@@ -117,4 +118,8 @@ test("評価値は引数で渡した母集団に依存する", () => {
     patch.evaluation(5, Patches),
     6,
   );
+});
+
+test("残り収入回数は 9→1 の順", () => {
+  expect(REMAINING_INCOME_TIMES).toEqual([9, 8, 7, 6, 5, 4, 3, 2, 1]);
 });
