@@ -18,6 +18,8 @@ pnpm 管理（npm 時代の `package-lock.json`・`npm audit fix` は使わな�
 2. **直接依存を上げる**：引き込んでいる vite・vitest 等の新版で直るならその範囲を上げる。メジャー移行で丸ごと消えることもある（vite 6→8 で esbuild 除去）。
 3. **`pnpm.overrides`**：それでも直らない推移的依存だけ `"<pkg>": "^<修正版>"`（キャレット付き下限）で足す・引き上げる（undici・postcss・terser）。未使用の optional peer は override で lockfile から外れることがあるので、ビルド成果物が変わらないことを確かめて本文に書く。
 
+`pnpm-workspace.yaml` の `minimumReleaseAge: 1440` により公開から 1 日未満の版は解決できない。修正版が出たばかりなら 1 日待つ（急ぐなら `minimumReleaseAgeExclude` に一時的に足し、後で外す）。
+
 依存ツリーから消えた override（`pnpm why` が空）は削除し、`pnpm.onlyBuiltDependencies` の不要エントリも一緒に消す。
 
 ## 確認
