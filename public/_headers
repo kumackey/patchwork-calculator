@@ -1,5 +1,7 @@
+# Cloudflare の JavaScript detections はオリジンが no-transform を返すとインラインスクリプトを注入しない（厳格な CSP と両立させるため）
 /*
   Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'none'
   X-Frame-Options: DENY
   Permissions-Policy: accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), usb=(), xr-spatial-tracking=()
   Cross-Origin-Opener-Policy: same-origin
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
