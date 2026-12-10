@@ -17,8 +17,6 @@ export class Patch {
     this.buttonCost = buttonCost;
     this.timeCost = timeCost;
     this.buttons = buttonsEarned;
-
-    // calculate in advance
     this.size = this.calculateSize();
     this.name = this.generateName();
   }
