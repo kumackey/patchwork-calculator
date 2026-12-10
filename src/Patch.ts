@@ -52,37 +52,16 @@ export class Patch {
    */
   evaluation(
     remainingIncomeTimes: RemainingIncomeTimes,
-    population: Patch[],
+    population: readonly Patch[],
   ): number {
+    const stats = populationStats(population, remainingIncomeTimes);
     const buttonCostWeighting = buttonCostWeightings[remainingIncomeTimes];
     return (
-      this.buttonPerCostZScore(population) * buttonCostWeighting +
-      this.profitPerTimeZScore(remainingIncomeTimes, population) *
+      zScore(this.buttonsPerCost(), stats.buttonsPerCost) *
+        buttonCostWeighting +
+      zScore(this.profitPerTime(remainingIncomeTimes), stats.profitPerTime) *
         (1 - buttonCostWeighting)
     );
-  }
-
-  private buttonPerCostZScore(population: Patch[]): number {
-    return this.calculateZScore((patch) => patch.buttonsPerCost(), population);
-  }
-
-  private profitPerTimeZScore(
-    remainingIncomeTimes: RemainingIncomeTimes,
-    population: Patch[],
-  ): number {
-    return this.calculateZScore(
-      (patch) => patch.profitPerTime(remainingIncomeTimes),
-      population,
-    );
-  }
-
-  private calculateZScore(
-    valueFunction: (patch: Patch) => number,
-    patches: Patch[],
-  ): number {
-    const mean = calculateAverage(valueFunction, patches);
-    const stdDev = calculateStandardDeviation(valueFunction, patches);
-    return (valueFunction(this) - mean) / stdDev;
   }
 }
 
@@ -109,26 +88,55 @@ export const REMAINING_INCOME_TIMES = [9, 8, 7, 6, 5, 4, 3, 2, 1] as const;
 
 export type RemainingIncomeTimes = (typeof REMAINING_INCOME_TIMES)[number];
 
-function calculateAverage(
-  valueFunction: (patch: Patch) => number,
-  patches: Patch[],
-): number {
-  const sum = patches.reduce((sum, patch) => sum + valueFunction(patch), 0);
-  return sum / patches.length;
+interface Stats {
+  mean: number;
+  stdDev: number;
 }
 
-function calculateStandardDeviation(
-  valueFunction: (patch: Patch) => number,
-  patches: Patch[],
-): number {
-  const mean = calculateAverage(valueFunction, patches);
-  const variance =
-    patches.reduce((sum, patch) => {
-      const value = valueFunction(patch);
-      return sum + (value - mean) ** 2;
-    }, 0) / patches.length;
+interface PopulationStats {
+  buttonsPerCost: Stats;
+  profitPerTime: Stats;
+}
 
-  return Math.sqrt(variance);
+// 平均・標準偏差は母集団と残り収入回数だけで決まるので、ソートの比較ごとに
+// 再計算しないよう組ごとに一度だけ計算して覚えておく。
+// 母集団の配列は渡したあとに変更しない前提（カタログ Patches も変更しない）。
+const statsCache = new WeakMap<
+  readonly Patch[],
+  Map<RemainingIncomeTimes, PopulationStats>
+>();
+
+function populationStats(
+  population: readonly Patch[],
+  remainingIncomeTimes: RemainingIncomeTimes,
+): PopulationStats {
+  let byTimes = statsCache.get(population);
+  if (byTimes === undefined) {
+    byTimes = new Map();
+    statsCache.set(population, byTimes);
+  }
+  let stats = byTimes.get(remainingIncomeTimes);
+  if (stats === undefined) {
+    stats = {
+      buttonsPerCost: meanAndStdDev(population.map((p) => p.buttonsPerCost())),
+      profitPerTime: meanAndStdDev(
+        population.map((p) => p.profitPerTime(remainingIncomeTimes)),
+      ),
+    };
+    byTimes.set(remainingIncomeTimes, stats);
+  }
+  return stats;
+}
+
+function meanAndStdDev(values: number[]): Stats {
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const variance =
+    values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length;
+  return { mean, stdDev: Math.sqrt(variance) };
+}
+
+function zScore(value: number, { mean, stdDev }: Stats): number {
+  return (value - mean) / stdDev;
 }
 
 export const Patches: Patch[] = [

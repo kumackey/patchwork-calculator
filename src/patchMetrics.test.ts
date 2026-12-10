@@ -1,4 +1,4 @@
-import { Patches } from "./Patch";
+import { Patches, REMAINING_INCOME_TIMES } from "./Patch";
 import { PATCH_METRICS, SORT_TYPES, sortPatches } from "./patchMetrics";
 
 const names = (sortType: "evaluation" | "profit", times: 1 | 9) =>
@@ -71,4 +71,23 @@ test("指標の値は Patch のメソッドと一致する", () => {
 
 test("ソートボタンは Evaluation, Profit の順", () => {
   expect(SORT_TYPES.map((s) => s.label)).toEqual(["Evaluation", "Profit"]);
+});
+
+// 全残り収入回数 × 全ソート種別で、並び順とカードに表示する値を固定する。
+// 評価値の計算方法を変えても結果が変わらないことの確認用。
+test.each(
+  REMAINING_INCOME_TIMES.flatMap((times) =>
+    SORT_TYPES.map(({ type }) => [type, times] as const),
+  ),
+)("%s ソート・残り収入 %i 回の並び順と表示値", (sortType, times) => {
+  const rows = sortPatches(sortType, times, Patches).map((patch) =>
+    [
+      patch.name,
+      ...Object.values(PATCH_METRICS).map((metric) => {
+        const value = metric.value(patch, times);
+        return metric.rounded ? Math.floor(value * 100) / 100 : value;
+      }),
+    ].join(" "),
+  );
+  expect(rows).toMatchSnapshot();
 });
