@@ -48,24 +48,33 @@ export class Patch {
     return this.profit(remainingIncomeTimes) / this.timeCost;
   }
 
-  evaluation(remainingIncomeTimes: RemainingIncomeTimes): number {
+  /**
+   * z スコアの母集団 `population`（通常は全パッチのカタログ `Patches`）と
+   * 比べた評価値。
+   */
+  evaluation(
+    remainingIncomeTimes: RemainingIncomeTimes,
+    population: Patch[],
+  ): number {
     const buttonCostWeighting = buttonCostWeightings[remainingIncomeTimes];
     return (
-      this.buttonPerCostZScore() * buttonCostWeighting +
-      this.profitPerTimeZScore(remainingIncomeTimes) * (1 - buttonCostWeighting)
+      this.buttonPerCostZScore(population) * buttonCostWeighting +
+      this.profitPerTimeZScore(remainingIncomeTimes, population) *
+        (1 - buttonCostWeighting)
     );
   }
 
-  private buttonPerCostZScore(): number {
-    return this.calculateZScore((patch) => patch.buttonsPerCost(), Patches);
+  private buttonPerCostZScore(population: Patch[]): number {
+    return this.calculateZScore((patch) => patch.buttonsPerCost(), population);
   }
 
   private profitPerTimeZScore(
     remainingIncomeTimes: RemainingIncomeTimes,
+    population: Patch[],
   ): number {
     return this.calculateZScore(
       (patch) => patch.profitPerTime(remainingIncomeTimes),
-      Patches,
+      population,
     );
   }
 
@@ -101,13 +110,19 @@ export type RemainingIncomeTimes = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export type SortType = "evaluation" | "profit";
 
+/**
+ * `patches` を評価値の高い順に並べる。評価値の z スコアは `population`
+ * （通常は全パッチのカタログ `Patches`）を母集団として計算する。
+ */
 export function sortPatchesByEvaluation(
   remainingIncomeTimes: RemainingIncomeTimes,
   patches: Patch[],
+  population: Patch[],
 ): Patch[] {
   return [...patches].sort((a, b) => {
     return (
-      b.evaluation(remainingIncomeTimes) - a.evaluation(remainingIncomeTimes)
+      b.evaluation(remainingIncomeTimes, population) -
+      a.evaluation(remainingIncomeTimes, population)
     );
   });
 }

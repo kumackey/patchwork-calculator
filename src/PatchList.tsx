@@ -1,5 +1,10 @@
 import type { CSSProperties } from "react";
-import type { Patch, RemainingIncomeTimes, SortType } from "./Patch";
+import {
+  type Patch,
+  Patches,
+  type RemainingIncomeTimes,
+  type SortType,
+} from "./Patch";
 import { PatchSVG } from "./PatchSVG";
 
 interface PatchListProps {
@@ -82,7 +87,7 @@ function PatchContainer({
         />
         <StatRow
           label="Eval"
-          value={floor(patch.evaluation(remainingIncomeTimes))}
+          value={floor(patch.evaluation(remainingIncomeTimes, Patches))}
           highlighted={sortType === "evaluation"}
         />
       </div>

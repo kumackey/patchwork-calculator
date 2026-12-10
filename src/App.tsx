@@ -19,6 +19,7 @@ function App() {
   const defaultPatches = sortPatchesByEvaluation(
     defaultRemainingIncomeTimes,
     Patches,
+    Patches,
   );
   const [remainingIncomeTimes, setRemainingIncomeTimes] =
     useState<RemainingIncomeTimes>(defaultRemainingIncomeTimes);
@@ -32,7 +33,9 @@ function App() {
   ) => {
     switch (sortType) {
       case "evaluation":
-        setPatches(sortPatchesByEvaluation(remainingIncomeTimes, patches));
+        setPatches(
+          sortPatchesByEvaluation(remainingIncomeTimes, patches, Patches),
+        );
         break;
       case "profit":
         setPatches(sortPatchesByProfit(remainingIncomeTimes, patches));
