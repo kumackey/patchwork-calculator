@@ -1,0 +1,31 @@
+version: 2
+updates:
+  # pnpm-lock.yaml も npm エコシステムとして扱われる
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # 公開直後の乗っ取り版を掴まないよう、新リリースから一定期間待つ
+    # （セキュリティアップデートには適用されない）
+    cooldown:
+      default-days: 7
+    groups:
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+      production-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+
+  # ワークフローの SHA ピン（# vX.Y.Z コメント付き）を更新する
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
