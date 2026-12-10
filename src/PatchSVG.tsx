@@ -41,7 +41,8 @@ export const PatchSVG = ({ patch }: PatchSVGProps) => {
             y={rowIndex * cellSize}
             width={cellSize}
             height={cellSize}
-            fill={cell ? fillColor : "rgba(0,0,0,0.04)"}
+            fill={cell ? fillColor : undefined}
+            className={cell ? undefined : "patch-cell-empty"}
             stroke="none"
           />
         )),
