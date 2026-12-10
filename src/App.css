@@ -155,40 +155,146 @@
   color: var(--text-muted);
 }
 
-/* ---- Hover & interaction states ---- */
+/* ---- Patch cards ---- */
 
-.patch-card {
-  transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
+.patch-list,
+.placed-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.patch-card:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 6px 12px rgba(0, 0, 0, 0.08),
-    0 12px 32px rgba(0, 0, 0, 0.12) !important;
+.patch-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
+}
+
+.patch-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  min-width: 0;
+}
+
+.patch-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.patch-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .place-button {
-  transition: all 0.15s ease;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin: -4px -4px -4px 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  cursor: pointer;
 }
 
 .place-button:hover {
-  background-color: #dcfce7 !important;
-  border-color: #10b981 !important;
-  color: #059669 !important;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.place-button:focus-visible,
+.placed-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.patch-shape {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.patch-cost {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.patch-stats {
+  margin: 8px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.patch-stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 1px 0;
+  font-size: 0.75rem;
+}
+
+.patch-stat dt {
+  color: var(--text-muted);
+}
+
+.patch-stat dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.patch-stat.is-highlighted dt,
+.patch-stat.is-highlighted dd {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.patch-stat.is-negative dd {
+  color: var(--danger);
+}
+
+/* ---- Placed patches ---- */
+
+.placed-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .placed-item {
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
+  display: block;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  opacity: 0.6;
+  cursor: pointer;
 }
 
 .placed-item:hover {
-  opacity: 1 !important;
-  transform: scale(1.05);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+  opacity: 1;
+}
+
+.placed-item svg {
+  display: block;
+  width: auto;
+  height: 40px;
 }

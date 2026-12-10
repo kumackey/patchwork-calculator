@@ -21,6 +21,7 @@ function App() {
   const [patches, setPatches] = useState(defaultPatches);
   const [placedPatches, setPlacedPatches] = useState<Patch[]>([]);
   const [sortType, setSortType] = useState<SortType>(defaultSortType);
+  const [status, setStatus] = useState("");
 
   const resortPatches = (
     remainingIncomeTimes: RemainingIncomeTimes,
@@ -32,10 +33,14 @@ function App() {
   const placePatch = (patch: Patch) => {
     setPatches(patches.filter((p) => p.name !== patch.name));
     setPlacedPatches([...placedPatches, patch]);
+    setStatus(`${patch.name} placed.`);
   };
   const restorePlacedPatch = (patch: Patch) => {
     setPlacedPatches(placedPatches.filter((p) => p.name !== patch.name));
-    setPatches([...patches, patch]);
+    setPatches(
+      sortPatches(sortType, remainingIncomeTimes, [...patches, patch]),
+    );
+    setStatus(`${patch.name} restored.`);
   };
 
   return (
@@ -78,13 +83,17 @@ function App() {
 
       {placedPatches.length > 0 && (
         <h2 className="App-section-title App-section-title-spaced">
-          Placed Patches
+          Placed Patches ({placedPatches.length})
         </h2>
       )}
       <PlacedPatchList
         placedPatches={placedPatches}
         restorePlacedPatch={restorePlacedPatch}
       />
+
+      <p className="sr-only" role="status">
+        {status}
+      </p>
 
       <details className="App-formula">
         <summary>How are these values calculated?</summary>

@@ -2,15 +2,10 @@ import type { Patch } from "./Patch";
 
 interface PatchSVGProps {
   patch: Patch;
-  onClick?: () => void;
-  fillColor?: string;
 }
 
-export const PatchSVG = ({
-  patch,
-  onClick,
-  fillColor = "#334155",
-}: PatchSVGProps) => {
+export const PatchSVG = ({ patch }: PatchSVGProps) => {
+  const fillColor = generatePatchColor(patch.name);
   const cellSize = 20;
   const buttonRadius = 5;
 
@@ -34,9 +29,9 @@ export const PatchSVG = ({
     <svg
       width={shape[0].length * cellSize}
       height={shape.length * cellSize}
+      viewBox={`0 0 ${shape[0].length * cellSize} ${shape.length * cellSize}`}
       xmlns="http://www.w3.org/2000/svg"
-      style={{ margin: "4px", cursor: onClick ? "pointer" : "default" }}
-      onClick={onClick}
+      aria-hidden="true"
     >
       {shape.map((row: boolean[], rowIndex: number) =>
         row.map((cell: boolean, colIndex: number) => (
@@ -67,3 +62,24 @@ export const PatchSVG = ({
     </svg>
   );
 };
+
+function generatePatchColor(str: string): string {
+  const seed1 = seedFromString(str);
+  const seed2 = seedFromString(str + str);
+  const seed3 = seedFromString(str + str + str);
+
+  const hue = Math.abs(seed1) % 360;
+  const saturation = 55 + (Math.abs(seed2) % 20);
+  const lightness = 48 + (Math.abs(seed3) % 14);
+  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+}
+
+function seedFromString(str: string): number {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = (hash << 5) - hash + char;
+    hash |= 0;
+  }
+  return hash;
+}

@@ -22,3 +22,19 @@ test("selection buttons expose their state via aria-pressed", () => {
   fireEvent.click(profit);
   expect(profit).toHaveAttribute("aria-pressed", "true");
 });
+
+test("placing and restoring a patch keeps the sort order", () => {
+  render(<App />);
+  const placeButtons = screen.getAllByRole("button", {
+    name: /^Mark .* as placed$/,
+  });
+  const first = placeButtons[0].getAttribute("aria-label");
+  fireEvent.click(placeButtons[0]);
+  expect(screen.getByRole("status")).toHaveTextContent(/placed\.$/);
+
+  const name = first?.replace(/^Mark (.*) as placed$/, "$1");
+  fireEvent.click(screen.getByRole("button", { name: `Restore ${name}` }));
+  expect(
+    screen.getAllByRole("button", { name: /^Mark .* as placed$/ })[0],
+  ).toHaveAttribute("aria-label", first);
+});
