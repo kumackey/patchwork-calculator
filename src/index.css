@@ -20,8 +20,3 @@ body {
   background-color: var(--bg);
   color: var(--text);
 }
-
-code {
-  font-family:
-    source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
-}
