@@ -22,7 +22,11 @@
       "complexity": {
         "noImportantStyles": "off"
       },
+      "style": {
+        "noNonNullAssertion": "error"
+      },
       "suspicious": {
+        "noExplicitAny": "error",
         "noArrayIndexKey": "off",
         "noImportCycles": "error"
       },

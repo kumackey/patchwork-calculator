@@ -2,7 +2,7 @@ import type { Patch } from "./Patch";
 import { PatchSVG } from "./PatchSVG";
 
 interface PatchListProps {
-  placedPatches: Patch[];
+  placedPatches: readonly Patch[];
   restorePlacedPatch: (patch: Patch) => void;
 }
 

@@ -28,8 +28,10 @@ test("placing and restoring a patch keeps the sort order", () => {
   const placeButtons = screen.getAllByRole("button", {
     name: /^Mark .* as placed$/,
   });
-  const first = placeButtons[0].getAttribute("aria-label");
-  fireEvent.click(placeButtons[0]);
+  const [firstButton] = placeButtons;
+  assert.isDefined(firstButton);
+  const first = firstButton.getAttribute("aria-label");
+  fireEvent.click(firstButton);
   expect(screen.getByRole("status")).toHaveTextContent(/placed\.$/);
 
   const name = first?.replace(/^Mark (.*) as placed$/, "$1");

@@ -142,7 +142,8 @@ function zScore(value: number, { mean, stdDev }: Stats): number {
   return (value - mean) / stdDev;
 }
 
-export const Patches: Patch[] = [
+// 全パッチのカタログ。空でないことを型で保証する（z スコアの母集団になるため）。
+export const Patches: readonly [Patch, ...Patch[]] = [
   new Patch({
     shape: [
       [true, false, false, false, false],

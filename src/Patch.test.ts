@@ -22,7 +22,7 @@ const buttonCostWeightings: Record<RemainingIncomeTimes, number> = {
 function referenceEvaluation(
   patch: Patch,
   remainingIncomeTimes: RemainingIncomeTimes,
-  population: Patch[],
+  population: readonly Patch[],
 ): number {
   const zScore = (value: (p: Patch) => number) => {
     const values = population.map(value);

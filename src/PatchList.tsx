@@ -3,7 +3,7 @@ import { PatchSVG } from "./PatchSVG";
 import { PATCH_METRICS, type SortType } from "./patchMetrics";
 
 interface PatchListProps {
-  patches: Patch[];
+  patches: readonly Patch[];
   remainingIncomeTimes: RemainingIncomeTimes;
   placePatch: (patch: Patch) => void;
   sortType: SortType;

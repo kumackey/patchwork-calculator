@@ -13,17 +13,17 @@ export const PatchSVG = ({ patch }: PatchSVGProps) => {
 
   const buttonPositions: { x: number; y: number }[] = [];
   let buttonsPlaced = 0;
-  for (let rowIndex = 0; rowIndex < shape.length; rowIndex++) {
-    for (let colIndex = 0; colIndex < shape[rowIndex].length; colIndex++) {
-      if (shape[rowIndex][colIndex] && buttonsPlaced < patch.buttons) {
+  shape.forEach((row, rowIndex) => {
+    row.forEach((cell, colIndex) => {
+      if (cell && buttonsPlaced < patch.buttons) {
         buttonPositions.push({
           x: colIndex * cellSize + cellSize / 2,
           y: rowIndex * cellSize + cellSize / 2,
         });
         buttonsPlaced++;
       }
-    }
-  }
+    });
+  });
 
   return (
     <svg

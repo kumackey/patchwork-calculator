@@ -46,7 +46,7 @@ export type SortType = (typeof SORT_TYPES)[number]["type"];
 export function sortPatches(
   sortType: SortType,
   remainingIncomeTimes: RemainingIncomeTimes,
-  patches: Patch[],
+  patches: readonly Patch[],
 ): Patch[] {
   const { value } = PATCH_METRICS[sortType];
   return [...patches].sort(
