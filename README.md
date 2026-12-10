@@ -1,20 +1,16 @@
-## url
+# Patchwork Calculator
+
+ボードゲーム「パッチワーク」の各パッチのコスト効率を確認するツール。
 
 https://patchwork.kumackey.com/
 
-## local preview
+## 開発
 
 ```bash
 pnpm install
-pnpm start
-```
-
-## lint / format
-
-[Biome](https://biomejs.dev/) でリント・フォーマットを行います。
-
-```bash
-pnpm lint     # リント
-pnpm format   # フォーマット (--write)
-pnpm check    # リント + フォーマット + import 整理 (--write)
+pnpm start   # ローカルで起動
+pnpm test    # テスト (Vitest)
+pnpm lint    # リント (Biome)
+pnpm check   # リント + フォーマット + import 整理 (--write)
+pnpm build   # 型チェック + ビルド
 ```
