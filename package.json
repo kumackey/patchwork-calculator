@@ -46,7 +46,8 @@
   "pnpm": {
     "overrides": {
       "postcss": "^8.5.23",
-      "undici": "^7.30.1"
+      "undici": "^7.30.1",
+      "terser": "^5.51.3"
     },
     "onlyBuiltDependencies": [
       "unrs-resolver"
