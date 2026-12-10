@@ -23,7 +23,8 @@
         "noImportantStyles": "off"
       },
       "suspicious": {
-        "noArrayIndexKey": "off"
+        "noArrayIndexKey": "off",
+        "noImportCycles": "error"
       },
       "a11y": {
         "noSvgWithoutTitle": "off",
@@ -43,5 +44,42 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/Patch.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": "ドメイン層 (src/Patch.ts) は React / UI ライブラリに依存させない。UI → ドメインの一方向のみ許可。",
+                  "react-dom": "ドメイン層 (src/Patch.ts) は React / UI ライブラリに依存させない。UI → ドメインの一方向のみ許可。",
+                  "react-dnd": "ドメイン層 (src/Patch.ts) は React / UI ライブラリに依存させない。UI → ドメインの一方向のみ許可。",
+                  "react-dnd-html5-backend": "ドメイン層 (src/Patch.ts) は React / UI ライブラリに依存させない。UI → ドメインの一方向のみ許可。"
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "react/**",
+                      "react-dom/**",
+                      "react-dnd/**",
+                      "react-dnd-html5-backend/**"
+                    ],
+                    "message": "ドメイン層 (src/Patch.ts) は React / UI ライブラリに依存させない。UI → ドメインの一方向のみ許可。"
+                  },
+                  {
+                    "group": ["*.tsx", "./*", "../*", "!./Patch"],
+                    "message": "ドメイン層 (src/Patch.ts) から UI コンポーネント等を import しない。ドメイン内の import のみ許可（ドメインのファイルを増やしたら biome.json の overrides に追加する）。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
