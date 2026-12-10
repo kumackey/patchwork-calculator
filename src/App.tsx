@@ -56,8 +56,10 @@ function App() {
     <div className="App">
       <h1 className="App-title">Patchwork Calculator</h1>
       <div className="App-controls">
-        <div className="App-control-card">
-          <div className="App-control-label">Remaining Income Time</div>
+        <div className="App-control">
+          <span id="income-label" className="App-control-label">
+            Incomes left
+          </span>
           <RemainingIncomeTimesButtons
             remainingIncomeTimes={remainingIncomeTimes}
             setRemainingIncomeTimes={setRemainingIncomeTimes}
@@ -66,8 +68,10 @@ function App() {
             }
           />
         </div>
-        <div className="App-control-card">
-          <div className="App-control-label">Sort Type</div>
+        <div className="App-control">
+          <span id="sort-label" className="App-control-label">
+            Sort by
+          </span>
           <SortTypeButtons
             sortType={sortType}
             resortPatches={(sortType) =>
@@ -87,7 +91,7 @@ function App() {
       />
 
       {placedPatches.length > 0 && (
-        <h2 className="App-section-title" style={{ marginTop: "32px" }}>
+        <h2 className="App-section-title App-section-title-spaced">
           Placed Patches
         </h2>
       )}
@@ -96,15 +100,23 @@ function App() {
         restorePlacedPatch={restorePlacedPatch}
       />
 
-      <div className="App-formula">
-        <div className="App-formula-title">Formula</div>
+      <details className="App-formula">
+        <summary>How are these values calculated?</summary>
         <p>
-          Profit = [patch size] * 2 + [buttons on patch] * [remaining income
-          times] - [button cost]
+          <code>
+            Profit = [patch size] * 2 + [buttons on patch] * [remaining income
+            times] - [button cost]
+          </code>
         </p>
-        <p>Buttons/Cost = [buttons on patch] / ([button cost] + [time cost])</p>
-        <p>Profit/Time = [Profit] / [time cost]</p>
-        <p style={{ fontFamily: "inherit", marginTop: "12px" }}>
+        <p>
+          <code>
+            Buttons/Cost = [buttons on patch] / ([button cost] + [time cost])
+          </code>
+        </p>
+        <p>
+          <code>Profit/Time = [Profit] / [time cost]</code>
+        </p>
+        <p>
           For more details, see{" "}
           <a
             href="https://bodoge.hoobby.net/games/patchwork/strategies/44084"
@@ -115,18 +127,16 @@ function App() {
           </a>{" "}
           (written in Japanese).
         </p>
-      </div>
-      <p className="App-footer">
-        Github:{" "}
+      </details>
+      <footer className="App-footer">
         <a
           href="https://github.com/kumackey/patchwork-calculator"
           target="_blank"
           rel="noreferrer"
         >
-          kumackey/patchwork-calculator
+          GitHub
         </a>
         {" · "}
-        Twitter:{" "}
         <a
           href="https://twitter.com/kumackey_"
           target="_blank"
@@ -134,7 +144,7 @@ function App() {
         >
           @kumackey_
         </a>
-      </p>
+      </footer>
     </div>
   );
 }
