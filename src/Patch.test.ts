@@ -1,9 +1,5 @@
-import {
-  type Patch,
-  Patches,
-  type RemainingIncomeTimes,
-  sortPatchesByEvaluation,
-} from "./Patch";
+import { type Patch, Patches, type RemainingIncomeTimes } from "./Patch";
+import { sortPatches } from "./patchMetrics";
 
 const allRemainingIncomeTimes: RemainingIncomeTimes[] = [
   1, 2, 3, 4, 5, 6, 7, 8, 9,
@@ -95,7 +91,7 @@ describe.each(allRemainingIncomeTimes)("remainingIncomeTimes=%i", (r) => {
   });
 
   test("評価値順の並びが変わらない", () => {
-    const sorted = sortPatchesByEvaluation(r, Patches, Patches);
+    const sorted = sortPatches("evaluation", r, Patches);
     expect(sorted.map((p) => Patches.indexOf(p))).toEqual(
       expectedOrderByRemainingIncomeTimes[r],
     );
@@ -103,7 +99,7 @@ describe.each(allRemainingIncomeTimes)("remainingIncomeTimes=%i", (r) => {
 
   test("一部を配置済みにしても、残りの評価値は全カタログを母集団として計算される", () => {
     const remaining = Patches.slice(5);
-    const sorted = sortPatchesByEvaluation(r, remaining, Patches);
+    const sorted = sortPatches("evaluation", r, remaining);
     expect(sorted.map((p) => Patches.indexOf(p))).toEqual(
       expectedOrderByRemainingIncomeTimes[r].filter((i) => i >= 5),
     );

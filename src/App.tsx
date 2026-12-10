@@ -1,14 +1,8 @@
 import { useState } from "react";
-import {
-  type Patch,
-  Patches,
-  type RemainingIncomeTimes,
-  type SortType,
-  sortPatchesByEvaluation,
-  sortPatchesByProfit,
-} from "./Patch";
+import { type Patch, Patches, type RemainingIncomeTimes } from "./Patch";
 import { PatchList } from "./PatchList";
 import { PlacedPatchList } from "./PlacedPatchList";
+import { type SortType, sortPatches } from "./patchMetrics";
 import { RemainingIncomeTimesButtons } from "./RemainingIncomeTimesButtons";
 import { SortTypeButtons } from "./SortTypeButtons";
 
@@ -16,31 +10,23 @@ import "./App.css";
 
 function App() {
   const defaultRemainingIncomeTimes: RemainingIncomeTimes = 9;
-  const defaultPatches = sortPatchesByEvaluation(
+  const defaultSortType: SortType = "evaluation";
+  const defaultPatches = sortPatches(
+    defaultSortType,
     defaultRemainingIncomeTimes,
-    Patches,
     Patches,
   );
   const [remainingIncomeTimes, setRemainingIncomeTimes] =
     useState<RemainingIncomeTimes>(defaultRemainingIncomeTimes);
   const [patches, setPatches] = useState(defaultPatches);
   const [placedPatches, setPlacedPatches] = useState<Patch[]>([]);
-  const [sortType, setSortType] = useState<SortType>("evaluation");
+  const [sortType, setSortType] = useState<SortType>(defaultSortType);
 
   const resortPatches = (
     remainingIncomeTimes: RemainingIncomeTimes,
     sortType: SortType,
   ) => {
-    switch (sortType) {
-      case "evaluation":
-        setPatches(
-          sortPatchesByEvaluation(remainingIncomeTimes, patches, Patches),
-        );
-        break;
-      case "profit":
-        setPatches(sortPatchesByProfit(remainingIncomeTimes, patches));
-        break;
-    }
+    setPatches(sortPatches(sortType, remainingIncomeTimes, patches));
   };
 
   const placePatch = (patch: Patch) => {

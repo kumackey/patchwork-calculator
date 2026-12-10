@@ -47,7 +47,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/Patch.ts"],
+      "includes": ["src/Patch.ts", "src/patchMetrics.ts"],
       "linter": {
         "rules": {
           "style": {

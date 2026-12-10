@@ -1,15 +1,10 @@
-import type { SortType } from "./Patch";
+import { SORT_TYPES, type SortType } from "./patchMetrics";
 
 interface SortTypeButtonsProps {
   sortType: SortType;
   setSortType: (sortType: SortType) => void;
   resortPatches: (sortType: SortType) => void;
 }
-
-const sortButtons: { type: SortType; label: string }[] = [
-  { type: "evaluation", label: "Evaluation" },
-  { type: "profit", label: "Profit" },
-];
 
 export function SortTypeButtons({
   resortPatches,
@@ -18,7 +13,7 @@ export function SortTypeButtons({
 }: SortTypeButtonsProps) {
   return (
     <fieldset className="segmented" aria-labelledby="sort-label">
-      {sortButtons.map(({ type, label }) => (
+      {SORT_TYPES.map(({ type, label }) => (
         <button
           type="button"
           key={type}

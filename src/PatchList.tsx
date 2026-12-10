@@ -1,11 +1,7 @@
 import type { CSSProperties } from "react";
-import {
-  type Patch,
-  Patches,
-  type RemainingIncomeTimes,
-  type SortType,
-} from "./Patch";
+import type { Patch, RemainingIncomeTimes } from "./Patch";
 import { PatchSVG } from "./PatchSVG";
+import { PATCH_METRICS, type SortType } from "./patchMetrics";
 
 interface PatchListProps {
   patches: Patch[];
@@ -75,21 +71,17 @@ function PatchContainer({
         <span style={styles.costItem}>⌛ {patch.timeCost}</span>
       </div>
       <div style={styles.stats}>
-        <StatRow
-          label="Profit"
-          value={patch.profit(remainingIncomeTimes)}
-          highlighted={sortType === "profit"}
-        />
-        <StatRow label="Btn/Cost" value={floor(patch.buttonsPerCost())} />
-        <StatRow
-          label="Profit/t"
-          value={floor(patch.profitPerTime(remainingIncomeTimes))}
-        />
-        <StatRow
-          label="Eval"
-          value={floor(patch.evaluation(remainingIncomeTimes, Patches))}
-          highlighted={sortType === "evaluation"}
-        />
+        {Object.entries(PATCH_METRICS).map(([key, metric]) => {
+          const value = metric.value(patch, remainingIncomeTimes);
+          return (
+            <StatRow
+              key={key}
+              label={metric.label}
+              value={metric.rounded ? floor(value) : value}
+              highlighted={key === sortType}
+            />
+          );
+        })}
       </div>
     </div>
   );

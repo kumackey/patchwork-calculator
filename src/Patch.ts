@@ -106,34 +106,6 @@ type PatchShape = [
 
 export type RemainingIncomeTimes = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
-export type SortType = "evaluation" | "profit";
-
-/**
- * `patches` を評価値の高い順に並べる。評価値の z スコアは `population`
- * （通常は全パッチのカタログ `Patches`）を母集団として計算する。
- */
-export function sortPatchesByEvaluation(
-  remainingIncomeTimes: RemainingIncomeTimes,
-  patches: Patch[],
-  population: Patch[],
-): Patch[] {
-  return [...patches].sort((a, b) => {
-    return (
-      b.evaluation(remainingIncomeTimes, population) -
-      a.evaluation(remainingIncomeTimes, population)
-    );
-  });
-}
-
-export function sortPatchesByProfit(
-  remainingIncomeTimes: RemainingIncomeTimes,
-  patches: Patch[],
-): Patch[] {
-  return [...patches].sort((a, b) => {
-    return b.profit(remainingIncomeTimes) - a.profit(remainingIncomeTimes);
-  });
-}
-
 function calculateAverage(
   valueFunction: (patch: Patch) => number,
   patches: Patch[],
