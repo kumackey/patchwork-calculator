@@ -1,6 +1,6 @@
 {
   "short_name": "Patchwork Calculator",
-  "name": "Create React App Sample",
+  "name": "Patchwork Calculator",
   "icons": [
     {
       "src": "favicon.ico",
@@ -15,6 +15,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#f1f5f9",
+  "background_color": "#f1f5f9"
 }
