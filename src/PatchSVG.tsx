@@ -11,7 +11,7 @@ export const PatchSVG = ({ patch }: PatchSVGProps) => {
 
   const shape = patch.shape;
 
-  const buttonPositions = [];
+  const buttonPositions: { x: number; y: number }[] = [];
   let buttonsPlaced = 0;
   for (let rowIndex = 0; rowIndex < shape.length; rowIndex++) {
     for (let colIndex = 0; colIndex < shape[rowIndex].length; colIndex++) {
@@ -33,8 +33,8 @@ export const PatchSVG = ({ patch }: PatchSVGProps) => {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      {shape.map((row: boolean[], rowIndex: number) =>
-        row.map((cell: boolean, colIndex: number) => (
+      {shape.map((row, rowIndex) =>
+        row.map((cell, colIndex) => (
           <rect
             key={`${rowIndex}-${colIndex}`}
             x={colIndex * cellSize}
@@ -47,19 +47,17 @@ export const PatchSVG = ({ patch }: PatchSVGProps) => {
           />
         )),
       )}
-      {buttonPositions.map(
-        (position: { x: number; y: number }, index: number) => (
-          <circle
-            key={`button-${index}`}
-            cx={position.x}
-            cy={position.y}
-            r={buttonRadius}
-            fill="rgba(255,255,255,0.85)"
-            stroke="rgba(0,0,0,0.25)"
-            strokeWidth={1}
-          />
-        ),
-      )}
+      {buttonPositions.map((position, index) => (
+        <circle
+          key={`button-${index}`}
+          cx={position.x}
+          cy={position.y}
+          r={buttonRadius}
+          fill="rgba(255,255,255,0.85)"
+          stroke="rgba(0,0,0,0.25)"
+          strokeWidth={1}
+        />
+      ))}
     </svg>
   );
 };

@@ -1,22 +1,31 @@
+type PatchRow = readonly [boolean, boolean, boolean, boolean, boolean];
+
+/** パッチの形。3 行 × 5 列のマスで、true がパッチのあるマス。 */
+export type PatchShape = readonly [PatchRow, PatchRow, PatchRow];
+
+/** パッチ 1 枚の定義。数値の取り違えを防ぐため、名前付きで渡す。 */
+export interface PatchSpec {
+  readonly shape: PatchShape;
+  readonly buttonCost: number;
+  readonly timeCost: number;
+  /** パッチに描かれたボタンの数（収入のたびに得られるボタン数）。 */
+  readonly buttons: number;
+}
+
 export class Patch {
-  shape: PatchShape;
-  buttonCost: number;
-  timeCost: number;
-  buttons: number;
+  readonly shape: PatchShape;
+  readonly buttonCost: number;
+  readonly timeCost: number;
+  readonly buttons: number;
 
-  size: number;
-  name: string;
+  readonly size: number;
+  readonly name: string;
 
-  constructor(
-    shape: PatchShape,
-    buttonCost: number,
-    timeCost: number,
-    buttonsEarned: number,
-  ) {
+  constructor({ shape, buttonCost, timeCost, buttons }: PatchSpec) {
     this.shape = shape;
     this.buttonCost = buttonCost;
     this.timeCost = timeCost;
-    this.buttons = buttonsEarned;
+    this.buttons = buttons;
     this.size = this.calculateSize();
     this.name = this.generateName();
   }
@@ -77,12 +86,6 @@ const buttonCostWeightings: Record<RemainingIncomeTimes, number> = {
   9: 0.96875,
 };
 
-type PatchShape = [
-  [boolean, boolean, boolean, boolean, boolean],
-  [boolean, boolean, boolean, boolean, boolean],
-  [boolean, boolean, boolean, boolean, boolean],
-];
-
 // 残り収入回数の選択肢。並び順は UI のボタン表示順（9→1）。
 export const REMAINING_INCOME_TIMES = [9, 8, 7, 6, 5, 4, 3, 2, 1] as const;
 
@@ -140,334 +143,334 @@ function zScore(value: number, { mean, stdDev }: Stats): number {
 }
 
 export const Patches: Patch[] = [
-  new Patch(
-    [
+  new Patch({
+    shape: [
       [true, false, false, false, false],
       [true, true, true, true, false],
       [false, false, false, true, false],
     ],
-    1,
-    2,
-    0,
-  ),
-  new Patch(
-    [
+    buttonCost: 1,
+    timeCost: 2,
+    buttons: 0,
+  }),
+  new Patch({
+    shape: [
       [false, true, false, false, false],
       [true, true, true, true, false],
       [false, false, true, false, false],
     ],
-    2,
-    1,
-    0,
-  ),
-  new Patch(
-    [
+    buttonCost: 2,
+    timeCost: 1,
+    buttons: 0,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, true, true],
       [false, false, false, false, false],
       [false, false, false, false, false],
     ],
-    7,
-    1,
-    1,
-  ),
-  new Patch(
-    [
+    buttonCost: 7,
+    timeCost: 1,
+    buttons: 1,
+  }),
+  new Patch({
+    shape: [
       [true, false, false, false, false],
       [true, true, true, true, false],
       [true, false, false, false, false],
     ],
-    7,
-    2,
-    2,
-  ),
-  new Patch(
-    [
+    buttonCost: 7,
+    timeCost: 2,
+    buttons: 2,
+  }),
+  new Patch({
+    shape: [
       [false, true, true, false, false],
       [true, true, true, true, false],
       [false, true, true, false, false],
     ],
-    5,
-    3,
-    1,
-  ),
-  new Patch(
-    [
+    buttonCost: 5,
+    timeCost: 3,
+    buttons: 1,
+  }),
+  new Patch({
+    shape: [
       [false, true, false, false, false],
       [true, true, true, true, false],
       [false, true, false, false, false],
     ],
-    0,
-    3,
-    1,
-  ),
-  new Patch(
-    [
+    buttonCost: 0,
+    timeCost: 3,
+    buttons: 1,
+  }),
+  new Patch({
+    shape: [
       [true, true, false, false, false],
       [false, true, true, false, false],
       [false, false, false, false, false],
     ],
-    3,
-    2,
-    1,
-  ),
-  new Patch(
-    [
+    buttonCost: 3,
+    timeCost: 2,
+    buttons: 1,
+  }),
+  new Patch({
+    shape: [
       [false, false, true, false, false],
       [true, true, true, true, true],
       [false, false, true, false, false],
     ],
-    1,
-    4,
-    1,
-  ),
-  new Patch(
-    [
+    buttonCost: 1,
+    timeCost: 4,
+    buttons: 1,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, false, false],
       [true, false, true, false, false],
       [false, false, false, false, false],
     ],
-    1,
-    2,
-    0,
-  ),
-  new Patch(
-    [
+    buttonCost: 1,
+    timeCost: 2,
+    buttons: 0,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, false, false],
       [true, false, false, false, false],
       [false, false, false, false, false],
     ],
-    4,
-    2,
-    1,
-  ),
-  new Patch(
-    [
+    buttonCost: 4,
+    timeCost: 2,
+    buttons: 1,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, false, false],
       [false, false, true, true, false],
       [false, false, false, false, false],
     ],
-    2,
-    3,
-    1,
-  ),
-  new Patch(
-    [
+    buttonCost: 2,
+    timeCost: 3,
+    buttons: 1,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, false, false],
       [false, true, false, false, false],
       [true, true, true, false, false],
     ],
-    2,
-    3,
-    0,
-  ),
-  new Patch(
-    [
+    buttonCost: 2,
+    timeCost: 3,
+    buttons: 0,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, false, false],
       [true, true, false, false, false],
       [false, false, false, false, false],
     ],
-    2,
-    2,
-    0,
-  ),
-  new Patch(
-    [
+    buttonCost: 2,
+    timeCost: 2,
+    buttons: 0,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, false, false],
       [false, true, true, true, false],
       [false, false, false, false, false],
     ],
-    4,
-    2,
-    0,
-  ),
-  new Patch(
-    [
+    buttonCost: 4,
+    timeCost: 2,
+    buttons: 0,
+  }),
+  new Patch({
+    shape: [
       [false, true, false, false, false],
       [true, true, true, false, false],
       [false, true, false, false, false],
     ],
-    5,
-    4,
-    2,
-  ),
-  new Patch(
-    [
+    buttonCost: 5,
+    timeCost: 4,
+    buttons: 2,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, true, false],
       [false, true, true, false, false],
       [false, false, false, false, false],
     ],
-    7,
-    4,
-    2,
-  ),
-  new Patch(
-    [
+    buttonCost: 7,
+    timeCost: 4,
+    buttons: 2,
+  }),
+  new Patch({
+    shape: [
       [true, true, false, false, false],
       [false, true, true, false, false],
       [false, false, true, false, false],
     ],
-    10,
-    4,
-    3,
-  ),
-  new Patch(
-    [
+    buttonCost: 10,
+    timeCost: 4,
+    buttons: 3,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, true, false],
       [true, true, false, false, false],
       [false, false, false, false, false],
     ],
-    10,
-    5,
-    3,
-  ),
-  new Patch(
-    [
+    buttonCost: 10,
+    timeCost: 5,
+    buttons: 3,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, true, false],
       [false, false, false, false, false],
       [false, false, false, false, false],
     ],
-    3,
-    3,
-    1,
-  ),
-  new Patch(
-    [
+    buttonCost: 3,
+    timeCost: 3,
+    buttons: 1,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, true, false],
       [true, false, false, false, false],
       [false, false, false, false, false],
     ],
-    10,
-    3,
-    2,
-  ),
-  new Patch(
-    [
+    buttonCost: 10,
+    timeCost: 3,
+    buttons: 2,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, true, false],
       [true, false, false, true, false],
       [false, false, false, false, false],
     ],
-    1,
-    5,
-    1,
-  ),
-  new Patch(
-    [
+    buttonCost: 1,
+    timeCost: 5,
+    buttons: 1,
+  }),
+  new Patch({
+    shape: [
       [true, false, true, false, false],
       [true, true, true, false, false],
       [false, true, false, false, false],
     ],
-    3,
-    6,
-    2,
-  ),
-  new Patch(
-    [
+    buttonCost: 3,
+    timeCost: 6,
+    buttons: 2,
+  }),
+  new Patch({
+    shape: [
       [true, true, false, false, false],
       [true, true, true, false, false],
       [false, false, true, false, false],
     ],
-    8,
-    6,
-    3,
-  ),
-  new Patch(
-    [
+    buttonCost: 8,
+    timeCost: 6,
+    buttons: 3,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, false, false],
       [false, true, false, false, false],
       [false, true, false, false, false],
     ],
-    5,
-    5,
-    2,
-  ),
-  new Patch(
-    [
+    buttonCost: 5,
+    timeCost: 5,
+    buttons: 2,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, true, false],
       [false, true, false, false, false],
       [false, false, false, false, false],
     ],
-    3,
-    4,
-    1,
-  ),
-  new Patch(
-    [
+    buttonCost: 3,
+    timeCost: 4,
+    buttons: 1,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, false, false],
       [false, true, false, false, false],
       [false, false, false, false, false],
     ],
-    2,
-    2,
-    0,
-  ),
-  new Patch(
-    [
+    buttonCost: 2,
+    timeCost: 2,
+    buttons: 0,
+  }),
+  new Patch({
+    shape: [
       [true, true, false, false, false],
       [true, false, false, false, false],
       [false, false, false, false, false],
     ],
-    3,
-    1,
-    0,
-  ),
-  new Patch(
-    [
+    buttonCost: 3,
+    timeCost: 1,
+    buttons: 0,
+  }),
+  new Patch({
+    shape: [
       [true, true, false, false, false],
       [false, true, true, false, false],
       [false, false, false, false, false],
     ],
-    7,
-    6,
-    3,
-  ),
-  new Patch(
-    [
+    buttonCost: 7,
+    timeCost: 6,
+    buttons: 3,
+  }),
+  new Patch({
+    shape: [
       [true, true, false, false, false],
       [true, true, false, false, false],
       [false, false, false, false, false],
     ],
-    6,
-    5,
-    2,
-  ),
-  new Patch(
-    [
+    buttonCost: 6,
+    timeCost: 5,
+    buttons: 2,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, false, false],
       [true, false, false, false, false],
       [false, false, false, false, false],
     ],
-    4,
-    6,
-    2,
-  ),
-  new Patch(
-    [
+    buttonCost: 4,
+    timeCost: 6,
+    buttons: 2,
+  }),
+  new Patch({
+    shape: [
       [true, true, true, false, false],
       [false, false, false, false, false],
       [false, false, false, false, false],
     ],
-    2,
-    2,
-    0,
-  ),
-  new Patch(
-    [
+    buttonCost: 2,
+    timeCost: 2,
+    buttons: 0,
+  }),
+  new Patch({
+    shape: [
       [true, true, false, false, false],
       [false, false, false, false, false],
       [false, false, false, false, false],
     ],
-    2,
-    1,
-    0,
-  ),
-  new Patch(
-    [
+    buttonCost: 2,
+    timeCost: 1,
+    buttons: 0,
+  }),
+  new Patch({
+    shape: [
       [true, true, false, false, false],
       [true, false, false, false, false],
       [false, false, false, false, false],
     ],
-    1,
-    3,
-    0,
-  ),
+    buttonCost: 1,
+    timeCost: 3,
+    buttons: 0,
+  }),
 ];
