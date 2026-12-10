@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { type Patch, Patches, type RemainingIncomeTimes } from "./Patch";
 import { PatchList } from "./PatchList";
 import { PlacedPatchList } from "./PlacedPatchList";
@@ -9,37 +9,29 @@ import { SortTypeButtons } from "./SortTypeButtons";
 import "./App.css";
 
 function App() {
-  const defaultRemainingIncomeTimes: RemainingIncomeTimes = 9;
-  const defaultSortType: SortType = "evaluation";
-  const defaultPatches = sortPatches(
-    defaultSortType,
-    defaultRemainingIncomeTimes,
-    Patches,
-  );
   const [remainingIncomeTimes, setRemainingIncomeTimes] =
-    useState<RemainingIncomeTimes>(defaultRemainingIncomeTimes);
-  const [patches, setPatches] = useState(defaultPatches);
+    useState<RemainingIncomeTimes>(9);
+  const [sortType, setSortType] = useState<SortType>("evaluation");
+  // 配置した順に並べて表示するので、集合ではなく配列で持つ
   const [placedPatches, setPlacedPatches] = useState<Patch[]>([]);
-  const [sortType, setSortType] = useState<SortType>(defaultSortType);
   const [status, setStatus] = useState("");
 
-  const resortPatches = (
-    remainingIncomeTimes: RemainingIncomeTimes,
-    sortType: SortType,
-  ) => {
-    setPatches(sortPatches(sortType, remainingIncomeTimes, patches));
-  };
+  const patches = useMemo(
+    () =>
+      sortPatches(
+        sortType,
+        remainingIncomeTimes,
+        Patches.filter((patch) => !placedPatches.includes(patch)),
+      ),
+    [sortType, remainingIncomeTimes, placedPatches],
+  );
 
   const placePatch = (patch: Patch) => {
-    setPatches(patches.filter((p) => p.name !== patch.name));
     setPlacedPatches([...placedPatches, patch]);
     setStatus(`${patch.name} placed.`);
   };
   const restorePlacedPatch = (patch: Patch) => {
-    setPlacedPatches(placedPatches.filter((p) => p.name !== patch.name));
-    setPatches(
-      sortPatches(sortType, remainingIncomeTimes, [...patches, patch]),
-    );
+    setPlacedPatches(placedPatches.filter((p) => p !== patch));
     setStatus(`${patch.name} restored.`);
   };
 
@@ -52,24 +44,15 @@ function App() {
             Incomes left
           </span>
           <RemainingIncomeTimesButtons
-            remainingIncomeTimes={remainingIncomeTimes}
-            setRemainingIncomeTimes={setRemainingIncomeTimes}
-            resortPatches={(remainingIncomeTimes) =>
-              resortPatches(remainingIncomeTimes, sortType)
-            }
+            value={remainingIncomeTimes}
+            onChange={setRemainingIncomeTimes}
           />
         </div>
         <div className="App-control">
           <span id="sort-label" className="App-control-label">
             Sort by
           </span>
-          <SortTypeButtons
-            sortType={sortType}
-            resortPatches={(sortType) =>
-              resortPatches(remainingIncomeTimes, sortType)
-            }
-            setSortType={setSortType}
-          />
+          <SortTypeButtons value={sortType} onChange={setSortType} />
         </div>
       </div>
 

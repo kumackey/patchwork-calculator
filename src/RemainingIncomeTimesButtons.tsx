@@ -1,15 +1,13 @@
 import { REMAINING_INCOME_TIMES, type RemainingIncomeTimes } from "./Patch";
 
 interface RemainingIncomeTimesButtonsProps {
-  remainingIncomeTimes: RemainingIncomeTimes;
-  resortPatches: (remainingIncomeTimes: RemainingIncomeTimes) => void;
-  setRemainingIncomeTimes: (remainingIncomeTimes: RemainingIncomeTimes) => void;
+  value: RemainingIncomeTimes;
+  onChange: (value: RemainingIncomeTimes) => void;
 }
 
 export function RemainingIncomeTimesButtons({
-  remainingIncomeTimes,
-  resortPatches,
-  setRemainingIncomeTimes,
+  value,
+  onChange,
 }: RemainingIncomeTimesButtonsProps) {
   return (
     <fieldset
@@ -20,11 +18,8 @@ export function RemainingIncomeTimesButtons({
         <button
           type="button"
           key={i}
-          aria-pressed={remainingIncomeTimes === i}
-          onClick={() => {
-            setRemainingIncomeTimes(i);
-            resortPatches(i);
-          }}
+          aria-pressed={value === i}
+          onClick={() => onChange(i)}
         >
           {i}
         </button>
