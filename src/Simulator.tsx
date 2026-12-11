@@ -245,10 +245,11 @@ export function Simulator() {
       <h2 className="App-section-title App-section-title-spaced">
         Upcoming patches
       </h2>
-      <ul className="placed-list">
+      <ul className="placed-list" aria-label="Upcoming patches">
         {state.circle.slice(3).map((patch) => (
           <li key={patch.name} className="sim-upcoming" title={patch.name}>
             <PatchSVG patch={patch} />
+            <PatchCost patch={patch} />
           </li>
         ))}
       </ul>
@@ -462,10 +463,7 @@ function BuyCard({ patch, evaluation, profit, disabled, onBuy }: BuyCardProps) {
       <div className="patch-shape">
         <PatchSVG patch={patch} />
       </div>
-      <div className="patch-cost">
-        <span title="Button cost">🔵 {patch.buttonCost}</span>
-        <span title="Time cost">⌛ {patch.timeCost}</span>
-      </div>
+      <PatchCost patch={patch} />
       <dl className="patch-stats">
         <Stat label="Eval" value={Math.floor(evaluation * 100) / 100} />
         <Stat label="Profit" value={profit} />
@@ -480,6 +478,21 @@ function BuyCard({ patch, evaluation, profit, disabled, onBuy }: BuyCardProps) {
         Buy
       </button>
     </li>
+  );
+}
+
+function PatchCost({ patch }: { patch: Patch }) {
+  return (
+    <div className="patch-cost">
+      <span title="Button cost">
+        <span aria-hidden="true">🔵</span>
+        <span className="sr-only">Button cost</span> {patch.buttonCost}
+      </span>
+      <span title="Time cost">
+        <span aria-hidden="true">⌛</span>
+        <span className="sr-only">Time cost</span> {patch.timeCost}
+      </span>
+    </div>
   );
 }
 

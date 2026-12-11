@@ -67,6 +67,17 @@ test("simulator: a human can buy or advance, and the CPU replies", async () => {
   );
 });
 
+test("simulator: upcoming patches show their costs", () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "Simulator" }));
+  const upcoming = screen.getByRole("list", { name: "Upcoming patches" });
+  const [first] = within(upcoming).getAllByRole("listitem");
+  assert.isDefined(first);
+  const [cost, time] = (first.getAttribute("title") ?? "").split(/[-(]/);
+  expect(first).toHaveTextContent(`Button cost ${cost}`);
+  expect(first).toHaveTextContent(`Time cost ${time}`);
+});
+
 test("simulator: CPU vs CPU can be played to the end", async () => {
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "Simulator" }));

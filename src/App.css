@@ -481,7 +481,11 @@
 }
 
 .sim-upcoming {
-  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
@@ -533,4 +537,8 @@
 
 .sim-result {
   margin-bottom: 16px;
+}
+
+.sim-upcoming .patch-cost {
+  gap: 6px;
 }
