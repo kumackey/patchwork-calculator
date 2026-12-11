@@ -20,6 +20,7 @@ import { type Patch, Patches } from "./Patch";
 import {
   estimatedScore,
   minimax,
+  timeHorizon,
   playMatch,
   playOut,
   runMatch,
@@ -242,11 +243,17 @@ test("min-max 法の CPU は終局で勝てる手を選ぶ", () => {
     leatherPositions: [],
     firstFinisher: 1,
   });
-  for (const depth of [1, 4]) {
-    const move = minimax(depth)(state, seededRng(1));
+  for (const strategy of [minimax(1), minimax(4), timeHorizon(1, 0)]) {
+    const move = strategy(state, seededRng(1));
     expect(move.type).toBe("buy");
     expect(winner(applyMove(state, move))).toBe(0);
   }
+});
+
+test("時間マスで読む CPU は手数で読む CPU に勝ち越す", () => {
+  // 計算量が同じくらいの組み合わせ（時間マスの方が少し軽い）
+  const result = runMatch([timeHorizon(9, 0), minimax(6)], 20, seededRng(3));
+  expect(result.wins[0]).toBeGreaterThan(result.wins[1]);
 });
 
 test("深く読む CPU ほど強い", () => {

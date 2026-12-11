@@ -82,23 +82,36 @@ function orderedMoves(state: GameState): Move[] {
   return legalMoves(state).sort((a, b) => value(b) - value(a));
 }
 
+/** 読みを打ち切る局面か。`plies` は根から読んだ手数。 */
+type IsLeaf = (state: GameState, plies: number) => boolean;
+
 /**
- * `depth` 手先まで読む min-max 法（α-β 枝刈り）。手番は交互とは限らないので、
+ * `isLeaf` の局面まで読む min-max 法（α-β 枝刈り）。手番は交互とは限らないので、
  * 局面ごとに手番が `player` なら最大化、相手なら最小化する。
  */
 function alphaBeta(
   state: GameState,
-  depth: number,
+  plies: number,
   alpha: number,
   beta: number,
   player: PlayerId,
+  isLeaf: IsLeaf,
 ): number {
-  if (depth === 0 || isGameOver(state)) return evaluate(state, player);
+  if (isGameOver(state) || isLeaf(state, plies)) {
+    return evaluate(state, player);
+  }
   const maximizing = currentPlayer(state) === player;
   let a = alpha;
   let b = beta;
   for (const move of orderedMoves(state)) {
-    const v = alphaBeta(applyMove(state, move), depth - 1, a, b, player);
+    const v = alphaBeta(
+      applyMove(state, move),
+      plies + 1,
+      a,
+      b,
+      player,
+      isLeaf,
+    );
     if (maximizing) a = Math.max(a, v);
     else b = Math.min(b, v);
     if (a >= b) break;
@@ -106,33 +119,58 @@ function alphaBeta(
   return maximizing ? a : b;
 }
 
+/** `isLeaf` の局面まで読んで一番良い手を選ぶ。 */
+function bestMove(state: GameState, isLeaf: IsLeaf): Move {
+  const me = currentPlayer(state);
+  let best: Move = { type: "advance" };
+  let bestValue = Number.NEGATIVE_INFINITY;
+  for (const move of orderedMoves(state)) {
+    const v = alphaBeta(
+      applyMove(state, move),
+      1,
+      bestValue,
+      Number.POSITIVE_INFINITY,
+      me,
+      isLeaf,
+    );
+    if (v > bestValue) {
+      best = move;
+      bestValue = v;
+    }
+  }
+  return best;
+}
+
 /** `depth` 手先まで読んで一番良い手を選ぶ CPU。 */
 export function minimax(depth: number): Strategy {
+  return (state) => bestMove(state, (_, plies) => plies >= depth);
+}
+
+/** 後ろにいる方（手番の側）の時間トークンの位置。 */
+function trailingPosition(state: GameState): number {
+  return Math.min(state.players[0].position, state.players[1].position);
+}
+
+/**
+ * 手数ではなく時間マスで区切って読む CPU。後ろにいる方が `horizon` マス先に
+ * 達するまで読む（1 手で進むマス数は手によって違うので、手数で区切るより
+ * 読める先が揃う）。残りが `endgame` マス以下なら終局まで読み切る。
+ */
+export function timeHorizon(horizon: number, endgame: number): Strategy {
   return (state) => {
-    const me = currentPlayer(state);
-    let best: Move = { type: "advance" };
-    let bestValue = Number.NEGATIVE_INFINITY;
-    for (const move of orderedMoves(state)) {
-      const v = alphaBeta(
-        applyMove(state, move),
-        depth - 1,
-        bestValue,
-        Number.POSITIVE_INFINITY,
-        me,
-      );
-      if (v > bestValue) {
-        best = move;
-        bestValue = v;
-      }
-    }
-    return best;
+    const start = trailingPosition(state);
+    const target =
+      TIME_TRACK_END - start <= endgame
+        ? TIME_TRACK_END
+        : Math.min(start + horizon, TIME_TRACK_END);
+    return bestMove(state, (s) => trailingPosition(s) >= target);
   };
 }
 
 export const STRATEGIES = {
   easy: { label: "CPU (Easy)", choose: minimax(1) },
   normal: { label: "CPU (Normal)", choose: minimax(4) },
-  hard: { label: "CPU (Hard)", choose: minimax(10) },
+  hard: { label: "CPU (Hard)", choose: timeHorizon(17, 20) },
   evaluation: {
     label: "CPU (Evaluation)",
     choose: greedy((patch, remaining) => patch.evaluation(remaining, Patches)),

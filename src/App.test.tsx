@@ -104,6 +104,6 @@ test("simulator: a match with the hard CPU plays fewer games", () => {
     target: { value: "hard" },
   });
   expect(
-    screen.getByRole("button", { name: "Run 100 games" }),
+    screen.getByRole("button", { name: "Run 30 games" }),
   ).toBeInTheDocument();
 });

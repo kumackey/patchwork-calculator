@@ -44,8 +44,8 @@ const PLAYER_IDS = [0, 1] as const satisfies readonly PlayerId[];
 const PLAYER_NAMES = ["Player 1", "Player 2"] as const;
 const CPU_DELAY_MS = 500;
 const MATCH_GAMES = 1000;
-/** Hard は 1 手に数 ms かかるので、対戦の回数を減らす。 */
-const HARD_MATCH_GAMES = 100;
+/** Hard は 1 局に約 1 秒かかるので、対戦の回数を減らす。 */
+const HARD_MATCH_GAMES = 30;
 /** 対戦中もこの間隔で画面を更新し、操作を受け付ける。 */
 const MATCH_FRAME_MS = 50;
 
