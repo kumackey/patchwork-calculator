@@ -1,6 +1,7 @@
 # Patchwork Calculator
 
 ボードゲーム「パッチワーク」の各パッチのコスト効率を確認するツール。
+キルトボードを省いた簡易ルールで、人・CPU 同士の対戦をシミュレートすることもできる。
 
 https://patchwork.kumackey.com/
 

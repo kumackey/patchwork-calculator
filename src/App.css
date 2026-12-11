@@ -302,3 +302,235 @@
 .patch-cell-empty {
   fill: var(--cell-empty);
 }
+
+/* ---- View switch ---- */
+
+.App-nav {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+/* ---- Simulator ---- */
+
+.sim-rules {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.sim-rules summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.sim-rules ul {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.sim-select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.sim-button {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sim-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sim-button:focus-visible,
+.sim-select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.sim-track {
+  display: grid;
+  grid-template-columns: repeat(27, 1fr);
+  gap: 2px;
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.sim-track-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 22px;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.sim-track-cell.is-income {
+  border-color: var(--primary);
+  border-width: 2px;
+}
+
+.sim-track-cell.is-leather {
+  background: #d6a76c;
+}
+
+.sim-token {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+
+.sim-token-1 {
+  background: #2563eb;
+}
+
+.sim-token-2 {
+  background: #db2777;
+}
+
+.sim-players {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.sim-player {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.sim-player.is-active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.sim-player-name {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.sim-bar {
+  position: relative;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: var(--control-bg);
+}
+
+.sim-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--primary);
+}
+
+.sim-bar-mark {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 12px;
+  background: var(--danger);
+}
+
+.sim-owned,
+.sim-log {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.sim-owned {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sim-owned svg,
+.sim-upcoming svg {
+  display: block;
+  width: auto;
+  height: 24px;
+}
+
+.sim-upcoming {
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.sim-advance {
+  justify-content: space-between;
+}
+
+.sim-advance-text {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.patch-card .sim-button {
+  margin-top: 8px;
+}
+
+.sim-log {
+  max-height: 240px;
+  overflow-y: auto;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-log li {
+  padding: 2px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.sim-table {
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-table th,
+.sim-table td {
+  padding: 4px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+}
+
+.sim-table th:first-child,
+.sim-table td:nth-child(2) {
+  text-align: left;
+}
+
+.sim-result {
+  margin-bottom: 16px;
+}

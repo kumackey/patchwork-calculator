@@ -40,3 +40,32 @@ test("placing and restoring a patch keeps the sort order", () => {
     screen.getAllByRole("button", { name: /^Mark .* as placed$/ })[0],
   ).toHaveAttribute("aria-label", first);
 });
+
+test("simulator: a human can buy or advance, and the CPU replies", async () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "Simulator" }));
+  expect(
+    screen.getByRole("heading", { name: /Player 1's turn/ }),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: /^Advance/ }));
+  expect(
+    screen.getByRole("heading", { name: /Player 2's turn/ }),
+  ).toBeVisible();
+  expect(
+    await screen.findByRole("heading", { name: /Player 1's turn/ }),
+  ).toBeVisible();
+});
+
+test("simulator: CPU vs CPU can be played to the end", () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "Simulator" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Player 1" }), {
+    target: { value: "profit" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Finish game" }));
+  expect(screen.getByRole("region", { name: "Result" })).toHaveTextContent(
+    /wins!/,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /^Run \d+ games$/ }));
+  expect(screen.getByRole("table", { name: "Match result" })).toBeVisible();
+});

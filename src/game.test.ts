@@ -1,0 +1,210 @@
+import {
+  applyMove,
+  BONUS_POINTS,
+  BONUS_SIZE,
+  buyablePatches,
+  createGame,
+  currentPlayer,
+  type GameState,
+  isGameOver,
+  legalMoves,
+  type PlayerState,
+  QUILT_CELLS,
+  STARTING_BUTTONS,
+  score,
+  seededRng,
+  TIME_TRACK_END,
+  winner,
+} from "./game";
+import { type Patch, Patches } from "./Patch";
+import { playOut, runMatch, STRATEGIES } from "./strategies";
+
+function patchNamed(name: string): Patch {
+  const patch = Patches.find((p) => p.name === name);
+  assert.isDefined(patch);
+  return patch;
+}
+
+function player(overrides: Partial<PlayerState> = {}): PlayerState {
+  return {
+    position: 0,
+    buttons: STARTING_BUTTONS,
+    patches: [],
+    leatherPatches: 0,
+    ...overrides,
+  };
+}
+
+function game(overrides: Partial<GameState> = {}): GameState {
+  return { ...createGame(seededRng(1)), ...overrides };
+}
+
+test("新しいゲームは 33 枚の輪で、2 マスのパッチが最後", () => {
+  const state = createGame(seededRng(42));
+  expect(state.circle).toHaveLength(Patches.length);
+  expect(state.circle[state.circle.length - 1]?.size).toBe(2);
+  expect(buyablePatches(state)).toHaveLength(3);
+  expect(currentPlayer(state)).toBe(0);
+  expect(currentPlayer(createGame(seededRng(42), 1))).toBe(1);
+});
+
+test("同じシードなら同じ並び", () => {
+  expect(createGame(seededRng(7)).circle).toEqual(
+    createGame(seededRng(7)).circle,
+  );
+});
+
+test("手番は後ろにいる方、同じマスなら後から来た方", () => {
+  const state = game({
+    players: [player({ position: 3 }), player({ position: 5 })],
+  });
+  expect(currentPlayer(state)).toBe(0);
+  const tied = game({
+    players: [player({ position: 5 }), player({ position: 5 })],
+    lastMover: 1,
+  });
+  expect(currentPlayer(tied)).toBe(1);
+});
+
+test("前進すると相手の 1 マス先まで進み、進んだマス数のボタンを得る", () => {
+  const state = game({
+    players: [player({ position: 0 }), player({ position: 3 })],
+  });
+  const next = applyMove(state, { type: "advance" });
+  expect(next.players[0].position).toBe(4);
+  expect(next.players[0].buttons).toBe(STARTING_BUTTONS + 4);
+  expect(currentPlayer(next)).toBe(1);
+});
+
+test("買うとボタンを払い、時間を進め、輪が回る", () => {
+  const [a, b, target, ...rest] = Patches.filter((p) => p.timeCost < 5);
+  assert.isDefined(a);
+  assert.isDefined(b);
+  assert.isDefined(target);
+  const state = game({
+    circle: [a, b, target, ...rest],
+    players: [player({ buttons: 20 }), player({ position: 10 })],
+  });
+  const next = applyMove(state, { type: "buy", patch: target });
+  expect(next.players[0].buttons).toBe(20 - target.buttonCost);
+  expect(next.players[0].position).toBe(target.timeCost);
+  expect(next.players[0].patches).toEqual([target]);
+  // 買ったパッチの次が先頭になり、飛ばしたパッチは最後に回る
+  expect(next.circle).toEqual([...rest, a, b]);
+});
+
+test("買えないパッチ（ボタン不足・輪の 4 枚目以降）は選べない", () => {
+  const expensive = patchNamed("10-3(5)+2");
+  const state = game({
+    circle: [expensive, ...Patches.filter((p) => p !== expensive)],
+  });
+  expect(
+    legalMoves(state).some((m) => m.type === "buy" && m.patch === expensive),
+  ).toBe(false);
+  expect(() => applyMove(state, { type: "buy", patch: expensive })).toThrow();
+  const fourth = state.circle[3];
+  assert.isDefined(fourth);
+  expect(() => applyMove(state, { type: "buy", patch: fourth })).toThrow();
+});
+
+test("ボタン収入マスを通過すると、今買ったパッチも含めて収入を得る", () => {
+  const patch = patchNamed("5-4(5)+2"); // ボタン 2
+  const state = game({
+    circle: [patch, ...Patches.filter((p) => p !== patch)],
+    players: [
+      player({ position: 3, buttons: 10, patches: [patchNamed("7-6(4)+3")] }),
+      player({ position: 10 }),
+    ],
+  });
+  const next = applyMove(state, { type: "buy", patch });
+  // 3 → 7 でマス 5 を通過。収入 = 3 + 2
+  expect(next.players[0].position).toBe(7);
+  expect(next.players[0].buttons).toBe(10 - 5 + 5);
+});
+
+test("1×1 パッチは最初に通過したプレイヤーだけが得る", () => {
+  const state = game({
+    players: [player({ position: 25 }), player({ position: 26 })],
+  });
+  const next = applyMove(state, { type: "advance" });
+  expect(next.players[0].leatherPatches).toBe(1);
+  expect(next.leatherPositions).not.toContain(26);
+  const later = applyMove(
+    { ...next, players: [next.players[0], player({ position: 20 })] },
+    { type: "advance" },
+  );
+  expect(later.players[1].leatherPatches).toBe(0);
+});
+
+test(`合計 ${BONUS_SIZE} マスに先に達したプレイヤーがボーナスを得る`, () => {
+  const big = Patches.filter((p) => p.size >= 5).slice(0, 10);
+  const owned = big.slice(0, -1);
+  const last = big[big.length - 1];
+  assert.isDefined(last);
+  const size = owned.reduce((s, p) => s + p.size, 0);
+  const leatherPatches = BONUS_SIZE - size - last.size;
+  const state = game({
+    circle: [last, ...Patches.filter((p) => !big.includes(p))],
+    players: [
+      player({ buttons: 20, patches: owned, leatherPatches }),
+      player({ position: 30 }),
+    ],
+  });
+  const next = applyMove(state, { type: "buy", patch: last });
+  expect(next.bonusOwner).toBe(0);
+  expect(score(next, 0).bonus).toBe(BONUS_POINTS);
+});
+
+test("得点 = ボタン − 2 × 空きマス + ボーナス", () => {
+  const state = game({
+    players: [
+      player({
+        buttons: 30,
+        leatherPatches: 1,
+        patches: [patchNamed("2-1(2)+0")],
+      }),
+      player(),
+    ],
+    bonusOwner: 0,
+  });
+  expect(score(state, 0)).toEqual({
+    buttons: 30,
+    emptyPenalty: 2 * (QUILT_CELLS - 3),
+    bonus: BONUS_POINTS,
+    total: 30 - 2 * (QUILT_CELLS - 3) + BONUS_POINTS,
+  });
+});
+
+test("両者がゴールしたら終了。同点なら先にゴールした方の勝ち", () => {
+  const state = game({
+    players: [
+      player({ position: TIME_TRACK_END }),
+      player({ position: TIME_TRACK_END }),
+    ],
+    firstFinisher: 1,
+  });
+  expect(isGameOver(state)).toBe(true);
+  expect(legalMoves(state)).toEqual([]);
+  expect(winner(state)).toBe(1);
+});
+
+test("CPU 同士で最後まで遊べる", () => {
+  const rng = seededRng(123);
+  for (const a of Object.values(STRATEGIES)) {
+    for (const b of Object.values(STRATEGIES)) {
+      const end = playOut(createGame(rng), [a.choose, b.choose], rng);
+      expect(isGameOver(end)).toBe(true);
+      expect(winner(end)).not.toBeNull();
+    }
+  }
+});
+
+test("対戦の集計", () => {
+  const result = runMatch(
+    [STRATEGIES.evaluation.choose, STRATEGIES.random.choose],
+    20,
+    seededRng(5),
+  );
+  expect(result.wins[0] + result.wins[1]).toBe(20);
+  expect(result.wins[0]).toBeGreaterThan(result.wins[1]);
+});
