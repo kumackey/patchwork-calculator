@@ -228,7 +228,7 @@ export function Simulator() {
       {log.length > 0 && (
         <>
           <h2 className="App-section-title App-section-title-spaced">Log</h2>
-          <ol className="sim-log" reversed>
+          <ol className="sim-log" reversed aria-label="Log">
             {log.map((entry, i) => (
               <li key={log.length - i}>
                 <strong>{PLAYER_NAMES[entry.player]}</strong> {entry.text}

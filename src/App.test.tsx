@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import App from "./App";
 
 test("renders patchwork calculator", () => {
@@ -51,9 +57,14 @@ test("simulator: a human can buy or advance, and the CPU replies", async () => {
   expect(
     screen.getByRole("heading", { name: /Player 2's turn/ }),
   ).toBeVisible();
-  expect(
-    await screen.findByRole("heading", { name: /Player 1's turn/ }),
-  ).toBeVisible();
+  // CPU は輪の並び次第で続けて 2 手指すこともあるので、手番ではなく記録で確かめる
+  const log = await screen.findByRole("list", { name: "Log" });
+  await waitFor(() =>
+    expect(within(log).getAllByRole("listitem")).toHaveLength(2),
+  );
+  expect(within(log).getAllByRole("listitem")[0]).toHaveTextContent(
+    /^Player 2 /,
+  );
 });
 
 test("simulator: CPU vs CPU can be played to the end", () => {
