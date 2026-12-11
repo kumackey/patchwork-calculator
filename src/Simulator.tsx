@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   advanceDistance,
   applyMove,
@@ -26,7 +26,7 @@ import { PatchSVG } from "./PatchSVG";
 import {
   isStrategyKey,
   type MatchResult,
-  runMatch,
+  playMatch,
   STRATEGIES,
   type StrategyKey,
 } from "./strategies";
@@ -44,6 +44,10 @@ const PLAYER_IDS = [0, 1] as const satisfies readonly PlayerId[];
 const PLAYER_NAMES = ["Player 1", "Player 2"] as const;
 const CPU_DELAY_MS = 500;
 const MATCH_GAMES = 1000;
+/** Hard は 1 手に数 ms かかるので、対戦の回数を減らす。 */
+const HARD_MATCH_GAMES = 100;
+/** 対戦中もこの間隔で画面を更新し、操作を受け付ける。 */
+const MATCH_FRAME_MS = 50;
 
 function toController(value: string): Controller {
   return isStrategyKey(value) ? value : "human";
@@ -57,16 +61,28 @@ interface LogEntry {
 export function Simulator() {
   const [controllers, setControllers] = useState<[Controller, Controller]>([
     "human",
-    "evaluation",
+    "normal",
   ]);
   const [state, setState] = useState<GameState>(() => createGame(Math.random));
   const [log, setLog] = useState<LogEntry[]>([]);
   const [match, setMatch] = useState<MatchResult | null>(null);
+  const [matching, setMatching] = useState(false);
+  // 実行中の対戦の番号。変わったら古い対戦は打ち切る
+  const matchRun = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      matchRun.current++;
+    };
+  }, []);
 
   const over = isGameOver(state);
   const turn = currentPlayer(state);
   const turnController = controllers[turn];
   const bothCpu = controllers.every((c) => c !== "human");
+  const matchGames = controllers.includes("hard")
+    ? HARD_MATCH_GAMES
+    : MATCH_GAMES;
 
   const play = (move: Move) => {
     const next = applyMove(state, move);
@@ -114,19 +130,31 @@ export function Simulator() {
     setControllers(
       player === 0 ? [value, controllers[1]] : [controllers[0], value],
     );
+    matchRun.current++;
+    setMatching(false);
     setMatch(null);
   };
 
-  const runCpuMatch = () => {
+  const runCpuMatch = async () => {
     const [a, b] = controllers;
     if (a === "human" || b === "human") return;
-    setMatch(
-      runMatch(
-        [STRATEGIES[a].choose, STRATEGIES[b].choose],
-        MATCH_GAMES,
-        Math.random,
-      ),
+    const run = ++matchRun.current;
+    setMatching(true);
+    setMatch(null);
+    const games = playMatch(
+      [STRATEGIES[a].choose, STRATEGIES[b].choose],
+      matchGames,
+      Math.random,
     );
+    let frameStart = performance.now();
+    for (const result of games) {
+      setMatch(result);
+      if (performance.now() - frameStart < MATCH_FRAME_MS) continue;
+      await new Promise((resolve) => setTimeout(resolve));
+      if (matchRun.current !== run) return;
+      frameStart = performance.now();
+    }
+    setMatching(false);
   };
 
   return (
@@ -243,9 +271,19 @@ export function Simulator() {
           <h2 className="App-section-title App-section-title-spaced">
             CPU vs CPU
           </h2>
-          <button type="button" className="sim-button" onClick={runCpuMatch}>
-            Run {MATCH_GAMES} games
+          <button
+            type="button"
+            className="sim-button"
+            onClick={runCpuMatch}
+            disabled={matching}
+          >
+            Run {matchGames} games
           </button>
+          {matching && match && (
+            <p role="status">
+              Playing… {match.games}/{matchGames}
+            </p>
+          )}
           {match && <MatchSummary match={match} controllers={controllers} />}
         </section>
       )}

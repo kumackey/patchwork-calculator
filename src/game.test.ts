@@ -17,7 +17,14 @@ import {
   winner,
 } from "./game";
 import { type Patch, Patches } from "./Patch";
-import { playOut, runMatch, STRATEGIES } from "./strategies";
+import {
+  estimatedScore,
+  minimax,
+  playMatch,
+  playOut,
+  runMatch,
+  STRATEGIES,
+} from "./strategies";
 
 function patchNamed(name: string): Patch {
   const patch = Patches.find((p) => p.name === name);
@@ -207,4 +214,58 @@ test("対戦の集計", () => {
   );
   expect(result.wins[0] + result.wins[1]).toBe(20);
   expect(result.wins[0]).toBeGreaterThan(result.wins[1]);
+});
+
+test("見込み得点は今の得点に残りの収入と残り時間を足したもの", () => {
+  const patch = patchNamed("2-2(4)+0");
+  const state = game({
+    players: [
+      player({ position: 50, buttons: 10, patches: [patchNamed("3-2(4)+1")] }),
+      player({ position: 0, buttons: 0, patches: [patch] }),
+    ],
+  });
+  // 収入 1 × 残り 1 回 + 残り 3 マス
+  expect(estimatedScore(state, 0)).toBe(score(state, 0).total + 1 + 3);
+  // 収入 0 + 残り 53 マス
+  expect(estimatedScore(state, 1)).toBe(score(state, 1).total + 53);
+});
+
+test("min-max 法の CPU は終局で勝てる手を選ぶ", () => {
+  // 相手はもうゴールしていて、前進だと同点で負け（先にゴールした方の勝ち）、買えば勝ち
+  const patch = patchNamed("2-2(4)+0");
+  const state = game({
+    players: [
+      player({ position: TIME_TRACK_END - 1, buttons: 2 }),
+      player({ position: TIME_TRACK_END, buttons: 3 }),
+    ],
+    circle: [patch, ...Patches.filter((p) => p !== patch)],
+    leatherPositions: [],
+    firstFinisher: 1,
+  });
+  for (const depth of [1, 4]) {
+    const move = minimax(depth)(state, seededRng(1));
+    expect(move.type).toBe("buy");
+    expect(winner(applyMove(state, move))).toBe(0);
+  }
+});
+
+test("深く読む CPU ほど強い", () => {
+  const result = runMatch(
+    [STRATEGIES.normal.choose, STRATEGIES.easy.choose],
+    20,
+    seededRng(3),
+  );
+  expect(result.wins[0]).toBeGreaterThan(result.wins[1]);
+});
+
+test("対戦は 1 局ごとに途中の集計を返す", () => {
+  const steps = [
+    ...playMatch(
+      [STRATEGIES.easy.choose, STRATEGIES.random.choose],
+      3,
+      seededRng(1),
+    ),
+  ];
+  expect(steps.map((r) => r.games)).toEqual([1, 2, 3]);
+  expect(steps[2]?.wins.reduce((a, b) => a + b)).toBe(3);
 });

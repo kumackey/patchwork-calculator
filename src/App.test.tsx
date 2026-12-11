@@ -67,16 +67,32 @@ test("simulator: a human can buy or advance, and the CPU replies", async () => {
   );
 });
 
-test("simulator: CPU vs CPU can be played to the end", () => {
+test("simulator: CPU vs CPU can be played to the end", async () => {
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "Simulator" }));
   fireEvent.change(screen.getByRole("combobox", { name: "Player 1" }), {
     target: { value: "profit" },
   });
+  fireEvent.change(screen.getByRole("combobox", { name: "Player 2" }), {
+    target: { value: "easy" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Finish game" }));
   expect(screen.getByRole("region", { name: "Result" })).toHaveTextContent(
     /wins!/,
   );
-  fireEvent.click(screen.getByRole("button", { name: /^Run \d+ games$/ }));
+  const run = screen.getByRole("button", { name: "Run 1000 games" });
+  fireEvent.click(run);
+  await waitFor(() => expect(run).toBeEnabled(), { timeout: 10_000 });
   expect(screen.getByRole("table", { name: "Match result" })).toBeVisible();
+});
+
+test("simulator: a match with the hard CPU plays fewer games", () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "Simulator" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Player 1" }), {
+    target: { value: "hard" },
+  });
+  expect(
+    screen.getByRole("button", { name: "Run 100 games" }),
+  ).toBeInTheDocument();
 });
