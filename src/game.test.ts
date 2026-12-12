@@ -197,10 +197,15 @@ test("両者がゴールしたら終了。同点なら先にゴールした方�
 });
 
 test("CPU 同士で最後まで遊べる", () => {
+  // 全組み合わせだと Hard（1 局約 1 秒）が何度も絡んで遅いので、各 CPU を両方の席で 1 局ずつ
   const rng = seededRng(123);
-  for (const a of Object.values(STRATEGIES)) {
-    for (const b of Object.values(STRATEGIES)) {
-      const end = playOut(createGame(rng), [a.choose, b.choose], rng);
+  const random = STRATEGIES.random.choose;
+  for (const { choose } of Object.values(STRATEGIES)) {
+    for (const pair of [
+      [choose, random],
+      [random, choose],
+    ] as const) {
+      const end = playOut(createGame(rng), pair, rng);
       expect(isGameOver(end)).toBe(true);
       expect(winner(end)).not.toBeNull();
     }
